@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "audit:deps": "npm audit --audit-level=high",
+    "docs:generate": "node scripts/generate-readme.js",
     "prepare": "husky"
   },
   "repository": {

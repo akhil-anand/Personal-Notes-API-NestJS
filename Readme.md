@@ -49,6 +49,60 @@ In Swagger UI, register, log in and paste the raw `accessToken` into **Authorize
 
 Invalid fields return 400. Missing or invalid authentication returns 401. Missing and other users' notes both return 404. Login and registration share 10 attempts per IP per minute. Auth and notes routes share a 120 request limit per IP per minute. Exceeding a limit returns 429.
 
+## Backend flow
+
+Edit the diagrams in [BACKEND_FLOW.md](BACKEND_FLOW.md) and run `npm run docs:generate` to refresh this section.
+
+<!-- BACKEND_FLOW:START -->
+
+### Authentication and note access
+
+```mermaid
+flowchart TD
+  A[HTTP request] --> B[Headers, logging, CORS and rate limits]
+  B --> C{Route}
+  C -->|Register| D[Validate email and password]
+  D --> E[Save normalized email, random salt and scrypt hash]
+  C -->|Login| F[Verify password with scrypt]
+  F -->|Invalid| G[401 Unauthorized]
+  F -->|Valid| H[Store token digest, account ID and expiry]
+  H --> I[Return random bearer token to client]
+  C -->|Notes or logout| J[AuthGuard checks token digest and expiry]
+  J -->|Invalid| G
+  J -->|Logout| K[Delete this session]
+  J -->|Notes| L[Inject owner ID from session]
+  L --> M[Validate UUID, query or body as applicable]
+  M --> N[NotesService calls owner-scoped repository]
+  N --> O[(SQLite)]
+  O --> P[Return result or 404]
+```
+
+### Database relationships
+
+```mermaid
+erDiagram
+  USERS ||--o{ SESSIONS : authenticates
+  USERS ||--o{ NOTES : owns
+  USERS {
+    int id PK
+    text email UK
+    text password
+  }
+  SESSIONS {
+    text digest PK
+    int owner FK
+    int expires
+  }
+  NOTES {
+    text id PK
+    int owner FK
+    text title
+    text content
+  }
+```
+
+<!-- BACKEND_FLOW:END -->
+
 ## Checks and delivery
 
 ```bash

@@ -2,6 +2,8 @@
 
 At startup, src/main.ts validates the environment. src/app.ts connects SQLite, registers controllers and providers, and mounts middleware and Swagger. Nest closes the database on shutdown.
 
+## Authentication and note access
+
 ```mermaid
 flowchart TD
   A[HTTP request] --> B[Headers, logging, CORS and rate limits]
@@ -25,6 +27,8 @@ flowchart TD
 ## Why one account cannot edit another account's note
 
 For a PATCH request, the guard obtains the account ID from the session. The controller accepts a UUID and the service validates only title and content. The repository updates a row only when both ID and owner match. A failed match returns the same 404 as an unknown UUID.
+
+## Database relationships
 
 ```mermaid
 erDiagram
