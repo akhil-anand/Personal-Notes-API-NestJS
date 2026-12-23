@@ -1,0 +1,12 @@
+services:
+  api:
+    image: personal-notes-api:local
+    build: .
+    ports:
+      - '127.0.0.1:${NOTES_PORT:-3000}:3000'
+    volumes:
+      - notes:/data
+    environment:
+      - CORS_ORIGIN
+volumes:
+  notes:
