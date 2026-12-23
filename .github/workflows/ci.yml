@@ -1,14 +1,18 @@
-name: Notes API
+name: CI
+
 on:
   push:
   pull_request:
     branches: [main]
+
 permissions:
   contents: read
+
 env:
   HUSKY: '0'
+
 jobs:
-  checks:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,37 +32,18 @@ jobs:
           name: coverage
           path: coverage.info
       - run: npm run audit:deps
-      - run: docker compose up --build --wait --wait-timeout 90
-      - if: failure()
-        run: docker compose logs
-      - if: always()
-        run: docker compose down
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: docker save personal-notes-api:local | gzip > image.tar.gz
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          name: tested-image
-          path: image.tar.gz
-          retention-days: 1
+
+  build:
+    needs: test
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+    uses: ./.github/workflows/docker-publish.yml
+
   publish:
-    needs: checks
+    needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: tested-image
-      - env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          docker load -i image.tar.gz
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          for tag in "$GITHUB_SHA" latest; do
-            docker tag personal-notes-api:local "$image:$tag"
-            docker push "$image:$tag"
-          done
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      publish: true

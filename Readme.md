@@ -61,7 +61,7 @@ npm run audit:deps
 
 Use `npm run lint:fix` and `npm run format` for automatic fixes, or `npm run test:watch` during development. The pre-commit hook runs lint-staged. Pre-push runs tests with 90% minimum line, function and branch coverage on loaded application JavaScript under dist. The LCOV file is coverage.info. The server entry point runs separately from the test app.
 
-CI runs on pushes and PRs to main. It checks lint, formatting, coverage, high or critical npm advisories and Docker health. Successful main pushes publish the tested image to GHCR with SHA and latest tags. Package write permission is required. Dependabot checks npm and Actions weekly.
+[CI](.github/workflows/ci.yml) runs on every push and on pull requests targeting main. It checks lint, formatting, coverage, high or critical npm advisories and Docker health. On successful pushes to main, the [Docker workflow](.github/workflows/docker-publish.yml) publishes the tested image to GHCR with SHA and latest tags. Package write permission is required.
 
 ## Docker
 
