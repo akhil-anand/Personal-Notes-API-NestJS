@@ -27,7 +27,7 @@
   },
   "homepage": "https://github.com/akhil-anand/Personal-Notes-API-NestJS#readme",
   "dependencies": {
-    "@nestjs/common": "^11.2.15",
+    "@nestjs/common": "^12.7.3",
     "@nestjs/core": "^11.2.15",
     "@nestjs/platform-express": "^11.2.15",
     "@nestjs/swagger": "^11.4.8",
